@@ -33,9 +33,10 @@ void print_usage()
   printf("  -v, --version             Lists the version of libpcap and exits prematurely.\n");
   printf("  -k, --config              Prints the engine's configuration, prior to starting the packet capture loop.\n");
   printf("  -i, --immediate           Enables immediate mode. In immediate mode, packets are delivered as soon as they arrive, with no buffering.\n");
+  printf("  -d, --daemonize           Detachs the process from the controlling terminal and turns it into a background process (daemon). No output will be given, this is to be used if outputting the results to a file.\n");
 }
 
-void print_configuration(struct engine_config *config)
+void print_configuration(struct config_t *config)
 {
   printf("Configuration:\n");
   printf("  Device: %s\n", config->dev);
@@ -49,9 +50,10 @@ void print_configuration(struct engine_config *config)
   printf("  Display Payload: %d\n", config->display_payload);
   printf("  Save Output: %d\n", config->save_output);
   printf("  Use Filter: %d\n", config->use_filter);
+  printf("  Daemonize: %d\n,", config->daemonize);
 }
 
-void parse_args(int argc, char **argv, struct engine_config *config) {
+void parse_args(int argc, char **argv, struct config_t *config) {
   int opt;
 
   struct option long_options[] = {
@@ -67,11 +69,12 @@ void parse_args(int argc, char **argv, struct engine_config *config) {
     {"version",     no_argument,       0, 'v'},
     {"config",      no_argument,       0, 'k'},
     {"immediate",   no_argument,       0, 'i'},
+    {"daemonize",   no_argument,       0, 'd'},
     {0,             0,                 0,  0 }
   };
 
   while (1) {
-    opt = getopt_long(argc, argv, "hi:s:t:f:c:b:lpvki", long_options, NULL);
+    opt = getopt_long(argc, argv, "hi:s:t:f:c:b:lpvkid", long_options, NULL);
     switch (opt) {
     case 'h':
       print_usage();
@@ -105,6 +108,8 @@ void parse_args(int argc, char **argv, struct engine_config *config) {
       exit(0); break;
     case 'k':
       print_configuration(config); break;
+    case 'd':
+      config->daemonize = true; break;
     case '?':
       fprintf(stderr, "pcap: Invalid option passed!\n");
       print_usage(); 

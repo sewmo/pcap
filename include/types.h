@@ -28,13 +28,13 @@
 #define TH_CWR 0x80
 #define TH_FLAGS (TH_FIN|TH_SYN|TH_RST|TH_ACK|TH_URG|TH_ECE|TH_CWR)
 
-struct ethernet_header {
+struct eth_header_t {
   u_char ether_dhost[ETHER_ADDR_LEN]; /* Destination MAC Address (6 Bytes)   */
   u_char ether_shost[ETHER_ADDR_LEN]; /* Source MAC Address      (6 Bytes)  */
   u_short ether_type;                 /* IP? ARP? RARP?          (2 Bytes) */
 };
 
-struct ip_header {
+struct ip_header_t {
   u_char ip_vhl;
   u_char ip_tos;
   u_short ip_len;
@@ -48,7 +48,7 @@ struct ip_header {
 
 typedef u_int tcp_seq;
 
-struct tcp_header {
+struct tcp_header_t {
   u_short th_sport; /* Source Port */ 
   u_short th_dport; /* Destination Port */
   tcp_seq th_seq;   /* Sequence number */
@@ -60,14 +60,14 @@ struct tcp_header {
   u_short th_urp;
 };
 
-struct udp_header {
+struct udp_header_t {
   u_short th_sport;
   u_short th_dport;
   u_short th_len;
   u_short th_sum;
 };
 
-struct icmp_header {
+struct icmp_header_t {
   u_char th_type;
   u_char th_code;
   u_short th_sum;
@@ -76,7 +76,7 @@ struct icmp_header {
 
 typedef enum {
   TCP, UDP, ICMP
-} transport_protocol;
+} protocol_t;
 
 
 #endif

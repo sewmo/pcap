@@ -1,10 +1,10 @@
-#ifndef ENGINE_H
-#define ENGINE_H
+#ifndef engine_t_H
+#define engine_t_H
 
 #include <pcap/pcap.h>
 #include <sys/types.h>
 
-struct engine {
+struct engine_t {
   char *str_mask;
   char *str_net;
   bpf_u_int32 net;
@@ -14,7 +14,7 @@ struct engine {
   struct in_addr addr;
 };
 
-struct engine_config {
+struct config_t {
   char dev[64];
   char save_path[64];
   char filter[64];
@@ -24,15 +24,16 @@ struct engine_config {
   bool save_output;
   bool display_payload;
   bool use_filter;
+  bool daemonize;
   int timeout_ms;
   int buffer_size;
   int pkt_count;
 };
 
 void print_devices();
-void default_config(struct engine *engine, struct engine_config *config);
-void engine_init(struct engine *engine, struct engine_config *config);
-void engine_start(struct engine *engine, struct engine_config *config);
-void engine_stop(struct engine *engine, struct engine_config *config);
+void default_config(struct engine_t *engine, struct config_t *config);
+void engine_init(struct engine_t *engine, struct config_t *config);
+void engine_start(struct engine_t *engine, struct config_t *config);
+void engine_stop(struct engine_t *engine, struct config_t *config);
 
 #endif

@@ -25,7 +25,7 @@ void print_devices() {
 }
 
 /* INFO: Populates the engine_config struct with the default configuration. */
-void default_config(struct engine *engine, struct engine_config *config) {
+void default_config(struct engine_t *engine, struct config_t *config) {
   char errbuf[PCAP_ERRBUF_SIZE];
   pcap_if_t *alldevs;
   if (pcap_findalldevs(&alldevs, errbuf) != 0) {
@@ -41,13 +41,14 @@ void default_config(struct engine *engine, struct engine_config *config) {
   config->immediate_mode = false;
   config->promiscuous_mode = false;
   config->save_output = false;
+  config->daemonize = false;
   config->buffer_size = 1024 * 4096;
   config->pkt_count = -1;
   config->timeout_ms = 1000;
 }
 
 /* INFO: Initializes the packet capture engine. */
-void engine_init(struct engine *engine, struct engine_config *config) {
+void engine_init(struct engine_t *engine, struct config_t *config) {
   char errbuf[PCAP_ERRBUF_SIZE];
   if (pcap_init(PCAP_CHAR_ENC_LOCAL, errbuf) != 0) {
     fprintf(stderr, "pcap_init(): %s\n", errbuf);
@@ -56,7 +57,7 @@ void engine_init(struct engine *engine, struct engine_config *config) {
 }
 
 /* INFO: Starts the packet capture engine, with the provided configuration. */
-void engine_start(struct engine *engine, struct engine_config *config) {
+void engine_start(struct engine_t *engine, struct config_t *config) {
   char errbuf[PCAP_ERRBUF_SIZE];
   int err;
 
@@ -164,7 +165,7 @@ void engine_start(struct engine *engine, struct engine_config *config) {
 }
 
 /* INFO: Stops the packet capture engine. */
-void engine_stop(struct engine *engine, struct engine_config *config) {
+void engine_stop(struct engine_t *engine, struct config_t *config) {
   pcap_close(engine->handle);
 }
 
@@ -179,20 +180,20 @@ static void engine_callback(u_char *args, const struct pcap_pkthdr *header, cons
   u_int size_th;
   u_int size_pl;
 
-  struct ethernet_header *ethernet; /* The packet's ethernet header           */
-  struct ip_header *ip;             /* The packet's IP header                 */
-  struct tcp_header *tcp;           /* The packet's TCP header if applicable  */
-  struct udp_header *udp;           /* The packet's UDP header if applicable  */
-  struct icmp_header *icmp;         /* The packet's ICMP header if applicable */
+  struct eth_header_t *ethernet; /* The packet's ethernet header           */
+  struct ip_header_t *ip;             /* The packet's IP header                 */
+  struct tcp_header_t *tcp;           /* The packet's TCP header if applicable  */
+  struct udp_header_t *udp;           /* The packet's UDP header if applicable  */
+  struct icmp_header_t *icmp;         /* The packet's ICMP header if applicable */
   const u_char *payload;            /* The packet's payload                   */
 
-  ethernet = (struct ethernet_header*)packet;
-  ip = (struct ip_header*)(packet + SIZE_ETHERNET);
+  ethernet = (struct eth_header_t*)packet;
+  ip = (struct ip_header_t*)(packet + SIZE_ETHERNET);
   size_ip = IP_HL(ip)*4;
   if (ip->ip_p == IP_P_TCP) {
     protocol = TCP;
     printf("Protocol TCP  ");
-    tcp = (struct tcp_header*)(packet + SIZE_ETHERNET + size_ip);
+    tcp = (struct tcp_header_t*)(packet + SIZE_ETHERNET + size_ip);
     size_th = TH_OFF(tcp)*4;
     if (size_th < 20) {
       fprintf(stderr, "Unexpected TCP header length: %d", size_th);
@@ -201,7 +202,7 @@ static void engine_callback(u_char *args, const struct pcap_pkthdr *header, cons
   } else if (ip->ip_p == IP_P_UDP) {
     protocol = UDP;
     printf("Protocol UDP  ");
-    udp = (struct udp_header*)(packet + SIZE_ETHERNET + size_ip);
+    udp = (struct udp_header_t*)(packet + SIZE_ETHERNET + size_ip);
     size_th = udp->th_len;
     if (size_th < 8) {
       fprintf(stderr, "Unexpected UDP header length: %d", size_th);
@@ -210,7 +211,7 @@ static void engine_callback(u_char *args, const struct pcap_pkthdr *header, cons
   } else if (ip->ip_p == IP_P_ICMP) {
     protocol = ICMP;
     printf("Protocol ICMP  ");
-    icmp = (struct icmp_header*)(packet + SIZE_ETHERNET + size_ip);
+    icmp = (struct icmp_header_t*)(packet + SIZE_ETHERNET + size_ip);
     size_th = 8;
   } else {
     fprintf(stderr, "Could not determine transport layer protocol!\n");
