@@ -1,40 +1,81 @@
-# Overview
-pcap is a packet capture engine akin to tcpdump. It uses the libpcap API to access the underlying Linux packet capture facilities.
+# pcap
 
-A packet capture engine has the role of capturing packets that arrive on the host's Ethernet interface, and displaying characteristics about the captured packets to the user. Packet capture engines prove to be a valuable utility in the debugging or troubleshooting of networks, or network-related problems.
+A packet capture tool similar to tcpdump, in C with libpcap.
 
-The name pcap is a portmanteau of the words "packet" and "capture".
+**Created:** 7 July 2026 or earlier  
+**Last changed:** 8 July 2026
 
-# Dependencies
-Building the pcap binary necessites the installation of the libpcap library, as well as the C standard library. The build process will not work for non UNIX-based operating systems.
+> **Status:** Unfinished. Capturing and filtering work, but some options do nothing yet.
 
-# Installation
-Installation requires two steps:
-### 1. Installing Build Dependencies
-Install the dependencies listed in the previous section, with your preferred package manager. For Debian-based distributions (apt):
+## About
+
+pcap captures the packets that pass through a network interface and prints one line for each, with its time, length, protocol, MAC addresses, IP addresses and ports. Tools like this are useful for finding out what is happening on a network. It understands TCP, UDP and ICMP over IPv4.
+
+It uses libpcap to reach the packet capture features of the Linux kernel. The name is short for "packet capture".
+
+## Tools and libraries
+
+- GCC and Make
+- [libpcap](https://www.tcpdump.org)
+- Linux
+
+On Debian or Ubuntu:
+
 ```
-sudo apt update
 sudo apt install libpcap-dev
 ```
-For Arch Linux (pacman):
+
+On Arch Linux:
+
 ```
-sudo pacman -Syu
 sudo pacman -S libpcap
 ```
-### 2. Installing pcap
-Clone the repository, move into the newly created repository, and run the **make build** command:
+
+## Building
+
 ```
 git clone https://github.com/sewmo/pcap.git
 cd pcap
-make build
-./pcap
+make
 ```
-Executable options can be listed by running the following:
-```
-./pcap -h
-```
-# Technical Overview
-The executable can be provided with options that are listed via the **./pcap -h** command. The pcap engine will run with the user provided options, and start listing packets that arrive on the specified interface.  
 
-# Notes
-The project is not yet finished.
+## Usage
+
+Capturing needs root. This prints 10 DNS packets from the interface `eth0`:
+
+```
+$ sudo ./pcap -i eth0 -c 10 -f "udp port 53"
+```
+
+| Option | Meaning |
+|---|---|
+| `-l` | List the network interfaces |
+| `-i <name>` | Capture on this interface |
+| `-f <expression>` | Only show packets that match a filter |
+| `-c <number>` | Stop after this many packets |
+| `-t <ms>` | How long to collect packets before printing them |
+| `-b <size>` | Size of the capture buffer, in bytes |
+| `-d` | Run in the background |
+| `-k` | Print the configuration |
+| `-v` | Print the libpcap version |
+| `-h` | List all options |
+
+Only capture traffic on networks where you're allowed to.
+
+## To do
+
+- Saving to a file. `-s` is accepted, but does nothing.
+- IPv6 and ARP.
+- An option to show the contents of packets. The code for it is there.
+
+## Known bugs
+
+- The program exits when it meets a packet that isn't TCP, UDP or ICMP over IPv4. A filter such as `"ip and (tcp or udp or icmp)"` avoids this.
+- The payload size of UDP packets is wrong.
+- `--immediate` crashes, because it shares the letter `i` with `--interface`.
+- Promiscuous mode is always on, even without `-p`.
+- The help text says `-b` is in KiB, but it's in bytes.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
